@@ -76,6 +76,28 @@ class SendMessageServiceV2Test {
         }
     }
 
+    @Test
+    fun `SSE v2 - lagrer ikke sporsmal i annens conversation`() = testApp { client ->
+        val tokenA = TestOAuth2Server.tokenFor("SSE_OWNER_${System.nanoTime()}")
+        val tokenB = TestOAuth2Server.tokenFor("SSE_OTHER_${System.nanoTime()}")
+        val conversation = client.opprettSamtale(tokenA)
+
+        val sseText = client.post("/api/v2/conversations/${conversation.id.value}/messages/sse") {
+            bearerAuth(tokenB)
+            contentType(ContentType.Application.Json)
+            setBody(NewMessage(content = "Dette skal ikke lagres"))
+        }.bodyAsText()
+
+        val events = parseEvents(sseText)
+        assertTrue(events.filterIsInstance<ConversationEvent.ServerError>().isNotEmpty())
+
+        val messages = client.get("/api/v1/conversations/${conversation.id.value}/messages") {
+            bearerAuth(tokenA)
+        }.body<List<Message>>()
+
+        assertTrue(messages.none { it.content == "Dette skal ikke lagres" })
+    }
+
     // ─── Happypath: fallback-data (enkelt svar uten kontekst) ───────────────
 
     @Test

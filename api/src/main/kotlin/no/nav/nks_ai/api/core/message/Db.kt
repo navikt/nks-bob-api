@@ -16,6 +16,8 @@ import no.nav.nks_ai.api.app.suspendTransaction
 import no.nav.nks_ai.api.core.conversation.ConversationDAO
 import no.nav.nks_ai.api.core.conversation.ConversationId
 import no.nav.nks_ai.api.core.conversation.Conversations
+import no.nav.nks_ai.api.core.conversation.findByIdAndNavIdent
+import no.nav.nks_ai.api.core.user.NavIdent
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -107,6 +109,7 @@ internal fun MessageDAO.toModel() = Message(
 object MessageRepo {
     suspend fun addMessage(
         conversationId: ConversationId,
+        navIdent: NavIdent,
         messageContent: String,
         messageType: MessageType,
         messageRole: MessageRole,
@@ -117,7 +120,7 @@ object MessageRepo {
     ): ApplicationResult<Message> =
         suspendTransaction {
             either {
-                val conversation = ConversationDAO.Companion.findById(conversationId.value)
+                val conversation = ConversationDAO.Companion.findByIdAndNavIdent(conversationId, navIdent)
                     ?: raise(ApplicationError.ConversationNotFound(conversationId))
 
                 MessageDAO.new {

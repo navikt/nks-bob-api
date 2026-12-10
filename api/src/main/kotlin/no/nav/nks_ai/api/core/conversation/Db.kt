@@ -36,7 +36,7 @@ internal class ConversationDAO(id: EntityID<UUID>) : BaseEntity(id, Conversation
     var owner by Conversations.owner
 }
 
-private fun ConversationDAO.Companion.findByIdAndNavIdent(
+internal fun ConversationDAO.Companion.findByIdAndNavIdent(
     conversationId: ConversationId,
     navIdent: NavIdent,
 ): ConversationDAO? =
