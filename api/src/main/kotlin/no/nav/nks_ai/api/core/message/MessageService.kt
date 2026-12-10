@@ -40,6 +40,7 @@ class MessageService(
         }
         MessageRepo.addMessage(
             conversationId = conversationId,
+            navIdent = navIdent,
             messageContent = content,
             createdBy = navIdent.hash,
             messageType = MessageType.Question,
@@ -52,6 +53,7 @@ class MessageService(
 
     suspend fun addAnswer(
         conversationId: ConversationId,
+        navIdent: NavIdent,
         messageContent: String,
         citations: List<NewCitation>,
         context: List<Context>,
@@ -59,6 +61,7 @@ class MessageService(
         MetricRegister.answersCreated.inc()
         return MessageRepo.addMessage(
             conversationId = conversationId,
+            navIdent = navIdent,
             messageContent = messageContent,
             createdBy = "Bob",
             messageType = MessageType.Answer,
@@ -69,9 +72,13 @@ class MessageService(
         )
     }
 
-    suspend fun addEmptyAnswer(conversationId: ConversationId): ApplicationResult<Message> =
+    suspend fun addEmptyAnswer(
+        conversationId: ConversationId,
+        navIdent: NavIdent,
+    ): ApplicationResult<Message> =
         addAnswer(
             conversationId = conversationId,
+            navIdent = navIdent,
             messageContent = "",
             citations = emptyList(),
             context = emptyList()

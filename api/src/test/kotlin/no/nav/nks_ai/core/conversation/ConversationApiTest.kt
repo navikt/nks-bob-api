@@ -431,6 +431,31 @@ class ConversationApiTest {
         assertTrue(messages.any { it.content == "Hva er sykepenger?" })
     }
 
+    @Test
+    fun `POST conversations-id-messages - lagrer ikke i annens conversation`() = testApp { client ->
+        val tokenA = TestOAuth2Server.tokenFor("E100020_A")
+        val tokenB = TestOAuth2Server.tokenFor("E100020_B")
+        val conversation = client.post("/api/v1/conversations") {
+            bearerAuth(tokenA)
+            contentType(ContentType.Application.Json)
+            setBody(NewConversation(title = "Privat samtale", initialMessage = null))
+        }.body<Conversation>()
+
+        client.post("/api/v1/conversations/${conversation.id.value}/messages") {
+            bearerAuth(tokenB)
+            contentType(ContentType.Application.Json)
+            setBody(NewMessage("Dette skal ikke lagres"))
+        }.apply {
+            assertEquals(HttpStatusCode.NotFound, status)
+        }
+
+        val messages = client.get("/api/v1/conversations/${conversation.id.value}/messages") {
+            bearerAuth(tokenA)
+        }.body<List<Message>>()
+
+        assertTrue(messages.none { it.content == "Dette skal ikke lagres" })
+    }
+
     // ─── POST /conversations/{id}/feedback ───────────────────────────────────
 
     @Test

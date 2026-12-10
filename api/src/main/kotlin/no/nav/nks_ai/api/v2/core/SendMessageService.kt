@@ -57,7 +57,7 @@ class SendMessageService(
             .filter { it.id != question.id }
             .map(KbsChatMessage::fromMessage)
 
-        val initialAnswer = messageService.addEmptyAnswer(conversationId).bind()
+        val initialAnswer = messageService.addEmptyAnswer(conversationId, navIdent).bind()
         val messageId = initialAnswer.id
 
         val timer = MetricRegister.answerFinishedReceived()
@@ -223,4 +223,3 @@ fun responseToMessage(
         model = response.model,
     )
 }
-
