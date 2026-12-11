@@ -78,6 +78,10 @@ spec:
         - /internal/**
   ingresses:
     - https://{{ingress}}/
+  startup:
+    path: /internal/is_alive
+    periodSeconds: 5
+    failureThreshold: 60
   liveness:
     path: /internal/is_alive
     initialDelay: 20
