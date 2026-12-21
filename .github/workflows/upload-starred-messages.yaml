@@ -39,7 +39,7 @@ jobs:
         with:
           dependency-graph: generate-and-submit
       - name: Bygg og publiser docker bilde
-        uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef # v0
+        uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v0
         id: docker-build-push
         with:
           dockerfile: jobs/upload-starred-messages/Dockerfile
