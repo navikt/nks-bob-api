@@ -1,5 +1,5 @@
 # ---------- build stage ----------
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jdk:openjdk-25@sha256:3c75427b83e1edec2488104e624269e70ca8547bedcea310bee4b6b43f6a41e1 AS build
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jdk:openjdk-25@sha256:3656c42a5c678a98e98020ac4d93256216200979a7da028a24d4db27d34a056d AS build
 USER root
 WORKDIR /workspace
 
@@ -15,7 +15,7 @@ COPY . .
 RUN ./gradlew :api:installDist --no-daemon
 
 # ---------- runtime stage ----------
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-25@sha256:b727b9f0c22d1916a4449c5c0de4173534bc0790c9fa60431a8a11b1f9a73b1e
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-25@sha256:6df560bb697910f4e40d88b5398efc669fd0bcaccb1c5382676b9437a8474820
 WORKDIR /app
 
 COPY --from=build /workspace/api/build/install/api/lib/ /app/lib/
